@@ -9,6 +9,7 @@
   },
   "scripts": {
     "test": "vitest run",
+    "findings": "vitest run src/findings.test.ts -u",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

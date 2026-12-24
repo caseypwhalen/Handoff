@@ -1,6 +1,6 @@
-// Spotcheck's own majorityVerdict tests, copied unchanged from its src/metrics.test.ts.
+// Spotcheck's own majorityVerdict and wilson tests, copied unchanged from its src/metrics.test.ts.
 import { describe, expect, it } from "vitest";
-import { majorityVerdict, type RunOutcome } from "./metrics";
+import { majorityVerdict, wilson, type RunOutcome } from "./metrics";
 import { CRITERIA, type CriterionId, type Results, type Severity } from "./schema";
 
 const C1: CriterionId = "c1_policy_accuracy";
@@ -92,5 +92,42 @@ describe("majorityVerdict", () => {
   it("requires exactly three runs", () => {
     expect(() => majorityVerdict([ok(), ok()])).toThrow();
     expect(() => majorityVerdict([ok(), ok(), ok(), ok()])).toThrow();
+  });
+});
+
+describe("wilson", () => {
+  it("matches the CLAUDE.md example: 14 of 16 is 64-97%", () => {
+    // p = 0.875, z = 1.96, n = 16
+    // center = (0.875 + 3.8416/32) / (1 + 3.8416/16) = 0.99505 / 1.2401 = 0.80240
+    // half   = 1.96 * sqrt(0.109375/16 + 3.8416/1024) / 1.2401 = 0.16263
+    const ci = wilson(14, 16)!;
+    expect(ci.lower).toBeCloseTo(0.6398, 4);
+    expect(ci.upper).toBeCloseTo(0.965, 4);
+    expect(Math.round(ci.lower * 100)).toBe(64);
+    expect(Math.round(ci.upper * 100)).toBe(97);
+  });
+
+  it("16 of 16 still has a lower bound near 81% (CLAUDE.md, benchmark target)", () => {
+    // center = 1.12005 / 1.2401 = 0.90319, half = 1.96 * sqrt(3.8416/1024) / 1.2401 = 0.09681
+    const ci = wilson(16, 16)!;
+    expect(ci.lower).toBeCloseTo(0.8064, 4);
+    expect(ci.upper).toBeCloseTo(1, 10);
+    expect(Math.round(ci.lower * 100)).toBe(81);
+  });
+
+  it("0 of 16 mirrors 16 of 16", () => {
+    const ci = wilson(0, 16)!;
+    expect(ci.lower).toBeCloseTo(0, 10);
+    expect(ci.upper).toBeCloseTo(1 - 0.8064, 4);
+  });
+
+  it("returns null for a zero denominator", () => {
+    expect(wilson(0, 0)).toBeNull();
+  });
+
+  it("rejects impossible counts", () => {
+    expect(() => wilson(3, 2)).toThrow();
+    expect(() => wilson(-1, 2)).toThrow();
+    expect(() => wilson(1.5, 2)).toThrow();
   });
 });
