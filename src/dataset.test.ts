@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDataset, isFlagged } from "./dataset";
+import { buildDataset, isFlagged, type Dataset } from "./dataset";
 import { loadDataset, readSourceFiles } from "./load";
 
 const { items, judgeCostPerItem } = loadDataset();
@@ -37,6 +37,21 @@ describe("the scored items", () => {
     expect(judgeCostPerItem.opus).toBeCloseTo((2.76308 + 2.74326 + 2.74812) / 98, 10);
     expect(judgeCostPerItem.opus / judgeCostPerItem.haiku).toBeCloseTo(32, 0);
   });
+});
+
+// In the real data every adjudicated severity already matches the label, so only a changed
+// row can show which of the two is used.
+it("an adjudicated result replaces the original label", () => {
+  const files = readSourceFiles();
+  const rows = files.adjudication.trim().split("\n").map((line) => JSON.parse(line));
+  const row = rows.find((r) => r.itemId === "dev-008");
+  row.finalResults = Object.fromEntries(Object.keys(row.finalResults).map((c) => [c, "pass"]));
+  row.finalSeverity = null;
+  const adjudication = rows.map((r) => JSON.stringify(r)).join("\n");
+
+  const truth = (d: Dataset) => d.items.find((i) => i.id === "dev-008")!.defect;
+  expect(truth(buildDataset({ ...files, adjudication: "" }))).toBe("major");
+  expect(truth(buildDataset({ ...files, adjudication }))).toBeNull();
 });
 
 describe("buildDataset refuses broken inputs", () => {

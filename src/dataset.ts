@@ -14,6 +14,8 @@ export type SourceFiles = {
 };
 export type JudgeFiles = { runs: string; meta: string };
 
+export type JudgeName = "haiku" | "opus";
+
 export type ScoredItem = {
   id: string;
   topic: Topic;
@@ -29,7 +31,7 @@ export type Dataset = {
   /** Every item except the ambiguous ones. */
   items: ScoredItem[];
   /** USD per item judged, all three runs together. */
-  judgeCostPerItem: { haiku: number; opus: number };
+  judgeCostPerItem: Record<JudgeName, number>;
 };
 
 /** A judge flags an item when its verdict is fail or review. */
