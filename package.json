@@ -1,0 +1,22 @@
+{
+  "name": "handoff",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Given what we know about an AI judge, how should we run the review operation? Part 2 of Spotcheck.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}
