@@ -1,0 +1,9 @@
+# Secrets
+.env
+.env.*
+
+# Tooling
+node_modules/
+dist/
+coverage/
+.DS_Store
