@@ -139,4 +139,5 @@ it("the page states the headline, both misses and the exploratory label", () => 
   expect(page.match(/<mark>/g)).toHaveLength(2);
   const mentions = text(page).match(/topic rule\S*( \(exploratory\))?/g)!;
   expect(mentions.every((m) => m.endsWith("(exploratory)"))).toBe(true);
+  expect(page).toContain('href="https://github.com/caseypwhalen/Handoff/blob/main/MEMO.md"');
 });
