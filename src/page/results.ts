@@ -50,6 +50,10 @@ export function computeResults(data: Dataset, samples: Dataset[], scenario: Scen
   };
 }
 
+/**
+ * At a 100% audit rate "Ship everything" costs the same as "Review everything", because a human
+ * checks every reply. The later policy wins a tie, so the page names the one that says so.
+ */
 function lowestCost(results: PolicyResult[]): PolicyResult {
-  return results.reduce((a, b) => (b.point.cost.total < a.point.cost.total ? b : a));
+  return results.reduce((a, b) => (b.point.cost.total < a.point.cost.total + 1e-6 ? b : a));
 }

@@ -12,7 +12,7 @@ import { Severity } from "../schema";
 const SPOTCHECK = "https://github.com/caseypwhalen/spotcheck";
 
 const SENDS_TO_HUMAN: Record<Policy["id"], string> = {
-  ship_everything: "Nothing goes to a human",
+  ship_everything: "Only audited replies go to a human",
   review_everything: "Every reply goes to a human",
   haiku: "A reply goes to a human when Haiku flags it",
   opus: "A reply goes to a human when Opus flags it",
@@ -117,14 +117,21 @@ export function renderAnswer(results: Results, scenario: Scenario): string {
     <p class="answer"><strong>${label(policy)}</strong>: ${usd(point.cost.total)} per ${VOLUME.toLocaleString("en-US")} replies
     (90% range ${span(totalRange, usd)}).
     ${SENDS_TO_HUMAN[policy.id]}.${other}</p>
-    <p class="caution">Lowest cost under these assumptions. ${caution(policy, criticalMissRate)}</p>
+    <p class="caution">Lowest cost under these assumptions. ${caution(policy, criticalMissRate, scenario.catchRate)}</p>
     <p class="quiet">At ${scenario.monthlyVolume.toLocaleString("en-US")} replies a month, that is ${usd(monthlyCost)}.</p>`;
 }
 
-/** The critical-miss ceiling is about the judges, so it doesn't fit the two policies that use none. */
-function caution(policy: Policy, criticalMissRate: number): string {
+/**
+ * The critical-miss ceiling is about the judges, so it doesn't fit the two policies that use none.
+ * It is also not the whole risk once reviewers miss defects too.
+ */
+function caution(policy: Policy, criticalMissRate: number, catchRate: number): string {
   if (policy.id === "ship_everything") return "Not cleared to deploy: only audited replies are checked at all.";
   if (policy.id === "review_everything") return "No judge is involved, so what ships depends on what the reviewer catches.";
+  if (catchRate < 1) {
+    return `<strong>Not cleared to deploy:</strong> judging alone could miss up to about ${pct(criticalMissRate)} of critical defects,
+      and reviewer misses add to that.`;
+  }
   return `<strong>Not cleared to deploy:</strong> critical misses could be as high as about ${pct(criticalMissRate)}.`;
 }
 
@@ -162,7 +169,7 @@ export function renderTable(results: Results): string {
       <tr><th colspan="5" scope="rowgroup">${label(p.policy)}</th></tr>
       <tr><td>${p.point.reviews.toLocaleString("en-US", { maximumFractionDigits: 0 })}</td>${Severity.options
         .map((s) => `<td>${shipped(p, s)}</td>`)
-        .join("")}<td>${usd(p.point.cost.total)}${range(span(p.totalRange, usd))}</td></tr>
+        .join("")}<td>${tableUsd(p.point.cost.total)}${range(span(p.totalRange, tableUsd))}</td></tr>
     </tbody>`,
   );
   return `
@@ -201,6 +208,9 @@ function renderMissedReply(reply: string): string {
 }
 
 const label = (policy: Policy) => (policy.exploratory ? `${policy.name}* (exploratory)` : policy.name);
+/** Large totals are shortened so the five columns still fit across a phone. */
+const tableUsd = (n: number) =>
+  n < 100_000 ? usd(n) : `$${n.toLocaleString("en-US", { notation: "compact", maximumFractionDigits: 1 })}`;
 const count = (n: number) => (n === 2 ? "two" : String(n));
 const escapeHtml = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

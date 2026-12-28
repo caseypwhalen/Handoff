@@ -22,7 +22,8 @@ export type Control = {
   set: (s: Scenario, value: number) => Scenario;
 };
 
-const percent = (share: number) => Math.round(share * 1000) / 10;
+/** Drops floating-point noise but keeps the decimals someone typed. */
+const percent = (share: number) => Number((share * 100).toFixed(6));
 
 export const CONTROLS: readonly Control[] = [
   {

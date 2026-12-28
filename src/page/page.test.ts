@@ -29,6 +29,13 @@ describe("controls", () => {
     }
   });
 
+  it("shows the decimals that were typed", () => {
+    for (const typed of ["7.25", "1.005", "29.99"]) {
+      const next = applyInput(DEFAULT_SCENARIO, "defect-rate", typed)!;
+      expect(String(CONTROLS.find((c) => c.id === "defect-rate")!.get(next))).toBe(typed);
+    }
+  });
+
   it("rejects empty, non-numeric and out-of-range text", () => {
     for (const bad of ["", " ", "abc", "0", "31"]) expect(applyInput(DEFAULT_SCENARIO, "defect-rate", bad)).toBeNull();
     expect(applyInput(DEFAULT_SCENARIO, "defect-rate", "7")!.defectRate).toBe(0.07);
@@ -70,6 +77,21 @@ describe("the lowest-cost sentence", () => {
     for (const { answer } of [all, none]) expect(answer).not.toContain("22%");
   });
 
+  it("adds reviewer misses to the warning when the catch rate is below 100%", () => {
+    for (const catchRate of [0.99, 0.9, 0.5]) {
+      const { answer, results } = at({ catchRate });
+      expect(results.cheapest.policy.id).toBe("cascade");
+      expect(answer).toContain("judging alone could miss up to about 22% of critical defects, and reviewer misses add to that.");
+      expect(answer).not.toContain("critical misses could be as high as");
+    }
+  });
+
+  it("names 'Review everything' when a 100% audit checks every reply", () => {
+    for (const catchRate of [1, 0.9]) {
+      expect(at({ auditRate: 1, catchRate }).results.cheapest.policy.id).toBe("review_everything");
+    }
+  });
+
   it("uses a miss rate that is the same for every judge-based policy", () => {
     const rates = (["haiku", "opus", "cascade", "haiku_topic_rule"] as const).map(
       (id) => criticalCeiling(data, policyById(id), DEFAULT_SCENARIO).missRate,
@@ -95,6 +117,11 @@ describe("chart and table", () => {
     expect(table).toContain("Cascade 108 0 of 14 seen 3.3 (0.0 to 6.6) 0 of 4 seen $310 ($233 to $415)");
     expect(table).toContain("Ship everything 50 22.9 (16.4 to 29.5)");
     expect(table).toContain("Haiku + topic rule* (exploratory)");
+  });
+
+  it("shortens totals too long for a phone column", () => {
+    const { results } = at({ defectRate: 0.3, defectCost: { ...DEFAULT_SCENARIO.defectCost, critical: 100_000 } });
+    expect(text(renderTable(results))).toMatch(/Ship everything 50 .* \$13\.8M \(\$[\d.]+M to \$[\d.]+M\) Review/);
   });
 
   it("stops saying '0 of 14 seen' once reviewers miss defects", () => {
