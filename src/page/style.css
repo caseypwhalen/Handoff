@@ -1,0 +1,93 @@
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(#ffffff, #191919);
+  --ink: light-dark(#191919, #efefef);
+  --quiet: light-dark(#5e5e5e, #a8a8a8);
+  --line: light-dark(#dedede, #3a3a3a);
+  /* The one accent. In the chart it marks the cost of shipped defects; the other two parts are gray. */
+  --accent: light-dark(#1f6fc9, #5aa5f5);
+  --accent-soft: light-dark(#dcebfb, #1d3a5a);
+  --review: light-dark(#c2c2c2, #6b6b6b);
+  --judge: light-dark(#4a4a4a, #d6d6d6);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  max-width: 42rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+h1 { margin: 1.25rem 0 0.75rem; font-size: clamp(1.6rem, 6vw, 2.25rem); line-height: 1.15; text-wrap: balance; }
+h2 { margin: 0 0 0.5rem; font-size: 1.25rem; line-height: 1.25; }
+p { margin: 0 0 0.75rem; }
+section + section { margin-top: 2.5rem; }
+a { color: var(--accent); }
+small { display: block; color: var(--quiet); font-size: 0.75rem; line-height: 1.3; }
+mark { background: var(--accent-soft); color: inherit; padding: 0 0.15em; }
+summary { cursor: pointer; padding: 0.5rem 0; color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.eyebrow { font-weight: 600; }
+.quiet { color: var(--quiet); font-size: 0.875rem; }
+.answer { font-size: 1.2rem; line-height: 1.4; }
+.caution { border-left: 3px solid var(--accent); padding-left: 0.75rem; }
+
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.4rem 0.25rem; vertical-align: top; }
+thead th { color: var(--quiet); font-size: 0.8rem; font-weight: 500; vertical-align: bottom; }
+.judges { margin-bottom: 0.75rem; }
+.judges tr { border-bottom: 1px solid var(--line); }
+.judges th { text-align: left; }
+.judges td, .judges th:not(:first-child) { text-align: right; }
+.policies { table-layout: fixed; }
+.policies td, .policies thead th { text-align: right; }
+.policies thead th[colspan] { text-align: center; }
+.policies tbody { border-top: 1px solid var(--line); }
+.policies tbody th { padding-bottom: 0; text-align: left; }
+
+form { margin-top: 1.25rem; }
+.control { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0.25rem 0.75rem; margin-bottom: 1rem; }
+.control > input, .control > p { grid-column: 1 / -1; margin: 0; width: 100%; }
+.box { display: flex; align-items: center; gap: 0.25rem; }
+input[type="range"] { height: 1.75rem; accent-color: var(--accent); }
+input[type="number"] {
+  width: 6rem;
+  padding: 0.4rem 0.5rem;
+  border: 1px solid var(--quiet);
+  border-radius: 0.375rem;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  text-align: right;
+}
+input[aria-invalid="true"] { border-color: var(--ink); border-style: dashed; }
+button {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--quiet);
+  border-radius: 0.375rem;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.bars { margin: 0; padding: 0; list-style: none; }
+.bars li + li { margin-top: 1.25rem; }
+.bar-head { display: flex; justify-content: space-between; gap: 1rem; font-variant-numeric: tabular-nums; }
+.bar { display: flex; gap: 2px; height: 1.125rem; margin: 0.35rem 0; }
+.bar span:last-child { border-radius: 0 4px 4px 0; }
+.parts { display: flex; flex-wrap: wrap; gap: 0 0.875rem; font-size: 0.875rem; }
+.parts i { display: inline-block; width: 0.65rem; height: 0.65rem; margin-right: 0.35rem; border-radius: 2px; }
+.review { background: var(--review); }
+.judge { background: var(--judge); }
+.shipped { background: var(--accent); }
+
+blockquote { margin: 0 0 1rem; padding: 0.75rem 1rem 0.25rem; border: 1px solid var(--line); border-radius: 0.5rem; }
+blockquote p { margin-bottom: 0.25rem; }
+li { margin-bottom: 0.4rem; }

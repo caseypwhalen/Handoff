@@ -3,7 +3,7 @@ import {
   breakEvenMajorCost, breakEvenReviewCost, criticalCeiling, DEFAULT_INPUTS, modelPolicy, VOLUME, type Outcome,
 } from "./costs";
 import { isFlagged, type Dataset } from "./dataset";
-import type { Interval } from "./metrics";
+import { pct, span, usd } from "./format";
 import { POLICIES, policyById, type Policy } from "./policies";
 import { range90, resample, RESAMPLES } from "./resample";
 import type { Severity } from "./schema";
@@ -183,11 +183,6 @@ ${missed.map((i) => `**${i.id}** (${i.defect})\n\n> ${i.reply.replace(/\n/g, "\n
 }
 
 const label = (policy: Policy) => (policy.exploratory ? `${policy.name}* (exploratory)` : policy.name);
-const pct = (share: number) => `${Math.round(share * 100)}%`;
-const usd = (n: number, digits = 0) =>
-  `$${n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
-const span = ({ lower, upper }: Interval, format: (n: number) => string) =>
-  upper === Infinity ? `${format(lower)} or more, no upper end` : `${format(lower)} to ${format(upper)}`;
 
 function table(header: string[], rows: string[][]): string {
   const line = (cells: string[]) => `| ${cells.join(" | ")} |`;
