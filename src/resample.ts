@@ -6,7 +6,7 @@ import type { Interval } from "./metrics";
 export const RESAMPLES = 2000;
 /**
  * Opus saves no reviews in 4.6% of resamples (62/65 to the 65th power), just under the 5% cut-off
- * for the top of a 90% range. So with 2,000 draws about 1 seed in 4 gives a break-even range with
+ * for the top of a 90% range. So with 2,000 draws about 1 seed in 5 gives a break-even range with
  * no upper end. Seed 1 lands on the side that the exact 4.6% does.
  */
 export const SEED = 1;

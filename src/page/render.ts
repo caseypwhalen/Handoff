@@ -10,6 +10,7 @@ import { computeResults, type PolicyResult, type Results } from "./results";
 import { Severity } from "../schema";
 
 const SPOTCHECK = "https://github.com/caseypwhalen/spotcheck";
+const MEMO = "https://github.com/caseypwhalen/Handoff/blob/main/MEMO.md";
 
 const SENDS_TO_HUMAN: Record<Policy["id"], string> = {
   ship_everything: "Only audited replies go to a human",
@@ -102,6 +103,7 @@ export function renderPage(data: Dataset): string {
       <li>Changing the defect rate gives a modeled scenario, not a forecast. The mix of defects and topics stays fixed.</li>
       <li>Dollar values and reviewer performance are assumptions.</li>
     </ul>
+    <p><a href="${MEMO}">Read the memo</a> for the recommendation and the first 30 days of a rollout.</p>
   </section>
 </main>`;
 }
