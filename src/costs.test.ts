@@ -124,6 +124,11 @@ describe("when the critical ceiling makes reviewing everything cheaper than the 
     expect(gap(343)).toBeGreaterThan(0);
   });
 
+  it("counts the criticals a 90% reviewer misses under both policies", () => {
+    const at90 = { ...DEFAULT_INPUTS, catchRate: 0.9 };
+    expect(breakEvenCriticalCost(data, cascade, reviewAll, at90).toFixed(0)).toBe("382");
+  });
+
   it("never flips when the policy ships no more criticals than the baseline", () => {
     expect(breakEvenCriticalCost(data, cascade, policyById("ship_everything"), DEFAULT_INPUTS)).toBe(Infinity);
   });

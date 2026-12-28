@@ -162,8 +162,8 @@ ${table(
   ]),
 )}
 
-At that miss rate, reviewing everything becomes cheaper than the cascade once a shipped critical defect costs more than about
-${usd(criticalEven)}. The default is ${usd(inputs.defectCost.critical)}.
+At that miss rate and the other default inputs, reviewing everything becomes cheaper than the cascade once a shipped critical
+defect costs more than about ${usd(criticalEven)}. The default is ${usd(inputs.defectCost.critical)}.
 
 For the topic rule this overstates the risk: ${criticalByRule} of the ${ceilings[0]!.seen} critical defects are about returns, so the rule sends them to a human
 whatever the judge says.
