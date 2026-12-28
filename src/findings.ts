@@ -1,6 +1,7 @@
 // Writes FINDINGS.md: every number in it comes from the tested code, never typed in by hand.
 import {
-  breakEvenMajorCost, breakEvenReviewCost, criticalCeiling, DEFAULT_INPUTS, modelPolicy, VOLUME, type Outcome,
+  breakEvenCriticalCost, breakEvenMajorCost, breakEvenReviewCost, criticalCeiling, DEFAULT_INPUTS, modelPolicy, VOLUME,
+  type Outcome,
 } from "./costs";
 import { isFlagged, type Dataset } from "./dataset";
 import { pct, span, usd } from "./format";
@@ -52,6 +53,7 @@ export function renderFindings(data: Dataset): string {
   const judged = POLICIES.filter((p) => p.id !== "ship_everything" && p.id !== "review_everything");
   const ceilings = judged.map((policy) => ({ policy, ...criticalCeiling(data, policy, inputs) }));
   const { missRate } = ceilings[0]!;
+  const criticalEven = breakEvenCriticalCost(data, cascade, policyById("review_everything"), inputs);
   const criticalByRule = data.items.filter((i) => i.defect === "critical" && i.topic === "returns_refunds").length;
 
   return `# Findings
@@ -159,6 +161,9 @@ ${table(
     usd(modelPolicy(data, c.policy, inputs).cost.total + c.addedCost),
   ]),
 )}
+
+At that miss rate, reviewing everything becomes cheaper than the cascade once a shipped critical defect costs more than about
+${usd(criticalEven)}. The default is ${usd(inputs.defectCost.critical)}.
 
 For the topic rule this overstates the risk: ${criticalByRule} of the ${ceilings[0]!.seen} critical defects are about returns, so the rule sends them to a human
 whatever the judge says.

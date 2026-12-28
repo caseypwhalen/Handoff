@@ -2,7 +2,7 @@
 // find out why. Don't edit the fixture to match.
 import { describe, expect, it } from "vitest";
 import {
-  breakEvenMajorCost, breakEvenReviewCost, criticalCeiling, DEFAULT_INPUTS, modelPolicy, type Inputs,
+  breakEvenCriticalCost, breakEvenMajorCost, breakEvenReviewCost, criticalCeiling, DEFAULT_INPUTS, modelPolicy, type Inputs,
 } from "./costs";
 import { loadDataset } from "./load";
 import { POLICIES, policyById, type Policy } from "./policies";
@@ -106,5 +106,25 @@ describe("fixture E: critical misses as high as the data allows", () => {
     expect(c.shipped.toFixed(0)).toBe("5");
     expect(Math.round(c.addedCost / 100) * 100).toBe(1000);
     expect(c.addedCost).toBeGreaterThan(3 * model("cascade").cost.total);
+  });
+});
+
+describe("when the critical ceiling makes reviewing everything cheaper than the cascade", () => {
+  const cascade = policyById("cascade");
+  const reviewAll = policyById("review_everything");
+
+  it("flips once a shipped critical costs about $342", () => {
+    expect(breakEvenCriticalCost(data, cascade, reviewAll, DEFAULT_INPUTS).toFixed(0)).toBe("342");
+    const gap = (critical: number) => {
+      const inputs = { ...DEFAULT_INPUTS, defectCost: { ...DEFAULT_INPUTS.defectCost, critical } };
+      const atCeiling = model("cascade", inputs).cost.total + criticalCeiling(data, cascade, inputs).addedCost;
+      return atCeiling - model("review_everything", inputs).cost.total;
+    };
+    expect(gap(342)).toBeLessThan(0);
+    expect(gap(343)).toBeGreaterThan(0);
+  });
+
+  it("never flips when the policy ships no more criticals than the baseline", () => {
+    expect(breakEvenCriticalCost(data, cascade, policyById("ship_everything"), DEFAULT_INPUTS)).toBe(Infinity);
   });
 });
