@@ -112,6 +112,20 @@ export function criticalCeiling(data: Dataset, policy: Policy, inputs: Inputs): 
   return { seen: critical.length, missed, missRate: interval.upper, shipped, addedCost };
 }
 
+/**
+ * The cost of a shipped critical defect at which `policy`, missing criticals at its ceiling rate,
+ * and `baseline` cost the same. Above it, `baseline` is cheaper. Infinity when `policy` ships no
+ * more criticals than `baseline` even then.
+ */
+export function breakEvenCriticalCost(data: Dataset, policy: Policy, baseline: Policy, inputs: Inputs): number {
+  const free = { ...inputs, defectCost: { ...inputs.defectCost, critical: 0 } };
+  const a = modelPolicy(data, policy, free);
+  const b = modelPolicy(data, baseline, free);
+  const extraCriticals = criticalCeiling(data, policy, free).shipped - b.shipped.critical;
+  if (extraCriticals < 1e-9) return Infinity;
+  return (b.cost.total - a.cost.total) / extraCriticals;
+}
+
 /** Each defect stands for d / defects of the volume, and each clean item for (1 - d) / clean. */
 function itemWeights(data: Dataset, defectRate: number): (item: ScoredItem) => number {
   const defects = data.items.filter((i) => i.defect !== null).length;

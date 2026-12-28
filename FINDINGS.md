@@ -88,6 +88,9 @@ about 22% (the top of a 95% Wilson interval). This is what that would ship per 1
 | Cascade | 4.9 | $987 | $1,297 |
 | Haiku + topic rule* (exploratory) | 4.9 | $987 | $1,907 |
 
+At that miss rate and the other default inputs, reviewing everything becomes cheaper than the cascade once a shipped critical
+defect costs more than about $342. The default is $200.
+
 For the topic rule this overstates the risk: 3 of the 14 critical defects are about returns, so the rule sends them to a human
 whatever the judge says.
 
